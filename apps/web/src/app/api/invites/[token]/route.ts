@@ -17,7 +17,7 @@ async function findInvite(token: string) {
 export const GET = publicRoute<P>(async ({ params }) => {
   const { invite, list } = await findInvite(params.token);
   return { listName: list.name, role: invite.role, email: invite.email };
-}, { rate: { name: "invite-view", limit: 60, windowSec: 300 } });
+}, { rate: { name: "invite-view", limit: 60, windowSec: 300 }, skipAuth: true });
 
 export const POST = route<P>(async ({ user, params }) => {
   const { invite, list } = await findInvite(params.token);

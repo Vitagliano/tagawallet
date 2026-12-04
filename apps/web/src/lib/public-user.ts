@@ -1,9 +1,10 @@
+import { cache } from "react";
 import { ObjectId } from "mongodb";
 import { getDb } from "./db";
 import { publishers } from "./publishers";
 
 /** A person's public page: only what they published, and only while their public profile is on. */
-export async function publicUserPage(handle: string) {
+export const publicUserPage = cache(async function publicUserPage(handle: string) {
   const db = await getDb();
   const user = await db.collection("users").findOne({ handle: handle.toLowerCase(), profilePublic: true }, { projection: { displayName: 1, handle: 1, bio: 1, createdAt: 1 } });
   if (!user) return null;
@@ -22,7 +23,7 @@ export async function publicUserPage(handle: string) {
     })),
     lists: lists.map((l, i) => ({ id: l._id.toString(), name: l.name as string, description: (l.description ?? "") as string, wallets: listCounts[i]! })),
   };
-}
+});
 
 async function ownerWalletCount(listId: ObjectId, ownerId: ObjectId) {
   const db = await getDb();
@@ -31,7 +32,7 @@ async function ownerWalletCount(listId: ObjectId, ownerId: ObjectId) {
 }
 
 /** A published list: its name and the wallets its owner added (name, labels, chain). Notes never appear. */
-export async function publicList(id: string) {
+export const publicList = cache(async function publicList(id: string) {
   if (!ObjectId.isValid(id)) return null;
   const db = await getDb();
   const list = await db.collection("lists").findOne({ _id: new ObjectId(id), publishedAt: { $ne: null }, deletedAt: null });
@@ -44,4 +45,4 @@ export async function publicList(id: string) {
     publishedAt: (list.publishedAt as Date).toISOString(),
     wallets: wallets.map((w) => ({ address: w.address as string, chain: w.chain as string, name: (w.displayLabel || "") as string, tags: (w.tags ?? []) as string[] })),
   };
-}
+});

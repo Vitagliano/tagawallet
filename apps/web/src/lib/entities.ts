@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { requireVerifiedEmail } from "./email-verification";
 import type { Document, ObjectId } from "mongodb";
 import { sanitizeUrl } from "@tagawallet/shared";
@@ -41,7 +42,7 @@ export async function uniqueSlug(name: string, selfId: ObjectId) {
 }
 
 /** Everything the public can see about a profile. Built by allowlist, so private fields can't slip in. */
-export async function publicProfile(slug: string) {
+export const publicProfile = cache(async function publicProfile(slug: string) {
   const db = await getDb();
   const entity = await db.collection("entities").findOne({ slug, visibility: "public", "moderation.removedAt": null });
   if (!entity) return null;
@@ -68,4 +69,4 @@ export async function publicProfile(slug: string) {
       }];
     }),
   };
-}
+});

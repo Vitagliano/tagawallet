@@ -7,12 +7,14 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "test": "echo 'web is covered by the root e2e suite'"
+    "test": "echo 'web is covered by the root e2e suite'",
+    "db:indexes": "node --env-file-if-exists=.env.local --experimental-strip-types scripts/ensure-indexes.mjs"
   },
   "dependencies": {
     "@better-auth/mongo-adapter": "^1.7.18",
     "@hookform/resolvers": "^5.2.0",
     "@tagawallet/shared": "workspace:*",
+    "@vercel/functions": "^3.12.1",
     "better-auth": "^1.7.18",
     "mongodb": "^7.8.0",
     "next": "^16.4.3",

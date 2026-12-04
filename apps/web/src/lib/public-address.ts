@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { ObjectId } from "mongodb";
 import { parsePastedAddress } from "@tagawallet/shared";
 import { getDb } from "./db";
@@ -7,7 +8,7 @@ import { resolveAddresses } from "./resolve";
  * What anyone, signed in or not, may see about one address: only published profiles that publicly claim it.
  * Runs the same resolver as the extension with no viewer, so nobody's private records can appear.
  */
-export async function publicAddress(raw: string) {
+export const publicAddress = cache(async function publicAddress(raw: string) {
   const parsed = parsePastedAddress(decodeURIComponent(raw));
   if (!parsed || parsed.kind === "sns") return null;
   const [result] = await resolveAddresses([{ normalized: parsed.normalized, kind: parsed.kind }], null);
@@ -31,7 +32,7 @@ export async function publicAddress(raw: string) {
     // Names from public lists have no indexing opt-in, so any of them keeps the page out of search engines.
     indexable: ids.length > 0 && indexing === ids.length && claims.every((c) => c.entity),
   };
-}
+});
 
 /** Published, indexable profiles and the addresses they publicly claim, for the sitemap. */
 export async function indexableProfiles(limit = 5000) {

@@ -9,7 +9,7 @@ export const GET = publicRoute(async () => {
   const db = await getDb();
   const config = await db.collection<{ _id: string; sites: string[] }>("config").findOne({ _id: "extension_sites" });
   return { sites: config?.sites ?? CURATED_SITES, custom: !!config?.sites, defaults: CURATED_SITES };
-}, { cors: true });
+}, { cors: true, skipAuth: true });
 
 export const PUT = route(async ({ user, body }) => {
   requireAdmin(user);

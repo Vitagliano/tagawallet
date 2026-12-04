@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "pnpm --filter @tagawallet/web dev",
     "dev:db": "node scripts/dev-db.mjs",
+    "db:indexes": "pnpm --filter @tagawallet/web db:indexes",
     "build": "pnpm --filter @tagawallet/web build && pnpm --filter @tagawallet/extension build",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",

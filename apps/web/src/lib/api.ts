@@ -11,7 +11,7 @@ export class ApiError extends Error {
 export const notFound = (what = "Not found") => new ApiError(404, what);
 
 interface Rate { name: string; limit: number; windowSec: number }
-interface Opts { auth?: boolean; rate?: Rate; cors?: boolean }
+interface Opts { auth?: boolean; skipAuth?: boolean; rate?: Rate; cors?: boolean }
 
 interface BaseCtx<P> {
   req: NextRequest;
@@ -82,7 +82,7 @@ async function run<P>(req: NextRequest, arg: RouteArg<P> | undefined, opts: Opts
   const headers = opts.cors ? corsHeaders(req) : {};
   try {
     assertSameOrigin(req);
-    const user = await userFromRequest(req);
+    const user = opts.skipAuth ? null : await userFromRequest(req);
     if (opts.auth !== false && !user) throw new ApiError(401, "Please sign in.");
     if (opts.rate) await rateLimit(opts.rate, user?._id.toString() ?? clientIp(req));
     const params = (arg ? await arg.params : {}) as P;

@@ -6,4 +6,4 @@ export const GET = publicRoute<{ slug: string }>(async ({ params }) => {
   if (!profile) throw notFound("Profile not found");
   const { indexable: _i, ...rest } = profile;
   return rest;
-}, { rate: { name: "public-profile", limit: 120, windowSec: 60 } });
+}, { rate: { name: "public-profile", limit: 120, windowSec: 60 }, skipAuth: true });
